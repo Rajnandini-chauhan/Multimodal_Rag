@@ -1,0 +1,30 @@
+<mxfile host="app.diagrams.net" modified="2026-11-25T15:00:00.000Z" agent="Draw.io v24.7.5" version="24.7.5" type="device">
+  <diagram id="paperqa-diagram" name="PaperQA Entity Relationship Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <mxCell id="users" value="USERS&#xa;PK id: UUID&#xa;email: VARCHAR(255)&#xa;hashed_password: VARCHAR(255)&#xa;full_name: VARCHAR(100)&#xa;created_at: TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="60" y="80" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="papers" value="PAPERS&#xa;PK id: UUID&#xa;FK user_id -> USERS.id&#xa;title: VARCHAR(500)&#xa;file_path: VARCHAR(1024)&#xa;total_pages: INT&#xa;ingestion_status: VARCHAR(30)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="340" y="80" width="220" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="blocks" value="CONTENT_BLOCKS&#xa;PK id: UUID&#xa;FK paper_id -> PAPERS.id&#xa;block_type: VARCHAR(20)&#xa;page_number: INT&#xa;bbox: JSONB&#xa;raw_content: TEXT&#xa;figure_path: VARCHAR(1024)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="640" y="80" width="220" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="embeddings" value="EMBEDDINGS&#xa;PK id: UUID&#xa;FK block_id -> CONTENT_BLOCKS.id&#xa;embedding: VECTOR(1152)&#xa;norm_l2: FLOAT&#xa;model_tag: VARCHAR(50)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="640" y="300" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="sessions" value="CHAT_SESSIONS&#xa;PK id: UUID&#xa;FK paper_id -> PAPERS.id&#xa;FK user_id -> USERS.id&#xa;title: VARCHAR(255)&#xa;created_at: TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="340" y="280" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="messages" value="CHAT_MESSAGES&#xa;PK id: UUID&#xa;FK session_id -> CHAT_SESSIONS.id&#xa;role: VARCHAR(20)&#xa;content: TEXT&#xa;citations: JSONB&#xa;created_at: TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="60" y="280" width="200" height="130" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

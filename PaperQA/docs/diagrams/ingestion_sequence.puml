@@ -1,0 +1,33 @@
+@startuml
+skinparam defaultFontName Times New Roman
+autonumber
+
+actor Client as "React Frontend"
+participant API as "FastAPI Gateway"
+participant Worker as "Celery Worker"
+participant Redis as "Redis Broker"
+participant Parser as "Docling / Marker"
+participant SigLIP as "SigLIP-2 Model"
+database PG as "PostgreSQL + PGvector"
+
+Client -> API: POST /api/papers/upload (PDF File)
+API -> API: Validate File & Compute Checksum
+API -> Worker: Enqueue run_ingestion_task(paper_id)
+API --> Client: 202 Accepted (paper_id, status=PENDING)
+
+Worker -> Redis: Acquire Task Lock
+Worker -> Parser: extract_all_content_blocks(file_path)
+Parser -> Parser: Layout Analysis, Figure Crop, Tables
+Parser --> Worker: List[ContentBlocks] (Text, Figures, Tables)
+
+Worker -> SigLIP: Generate Dual Embeddings(Blocks)
+SigLIP -> SigLIP: L2 Euclidean Normalization
+SigLIP --> Worker: List[1152-d Normalized Vectors]
+
+Worker -> PG: INSERT INTO content_blocks & pgvector
+Worker -> PG: UPDATE papers SET status = 'COMPLETED'
+Worker -> Redis: Release Task Lock
+
+Client -> API: GET /api/papers/{id}/status
+API --> Client: 200 OK (status='COMPLETED', total_blocks=142)
+@enduml

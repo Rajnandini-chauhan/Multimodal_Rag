@@ -1,0 +1,35 @@
+@startuml
+skinparam defaultFontName Times New Roman
+autonumber
+
+actor Client as "React Client"
+participant API as "FastAPI /chat/stream"
+participant Agent as "LangGraph ReAct Agent"
+database PG as "PGvector HNSW Index"
+participant Rerank as "FastEmbed Reranker"
+participant VLM as "Qwen2.5-VL / Gemini"
+
+Client -> API: POST /chat/stream (paper_id, query)
+API -> Agent: invoke(state=[query, history])
+
+loop Autonomous Reasoning Cycle
+    Agent -> Agent: Evaluate Query Intent (ReAct Thought)
+    alt Text or Conceptual Query
+        Agent -> PG: Tool: vector_search(query_embedding, k=10)
+        PG --> Agent: Top-10 Candidate Text Passages
+    else Visual Query (Architecture / Plot)
+        Agent -> PG: Tool: fetch_figure_modalities(query, k=3)
+        PG --> Agent: Figure Metadata & Cropped Image Paths
+    else Tabular Query (Benchmark / Metrics)
+        Agent -> PG: Tool: inspect_tabular_data(table_id)
+        PG --> Agent: Structured Markdown Grid
+    end
+end
+
+Agent -> Rerank: rerank_candidates(query, candidates)
+Rerank --> Agent: Top-3 High-Precision Contexts
+
+Agent -> VLM: generate_multimodal_synthesis(context, figures)
+VLM --> API: Stream tokens via Server-Sent Events (SSE)
+API --> Client: Real-Time Stream (Tokens + Citation BBoxes)
+@enduml

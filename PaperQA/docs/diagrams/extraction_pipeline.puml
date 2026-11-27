@@ -1,0 +1,35 @@
+@startuml
+skinparam handwritten false
+skinparam monochrome false
+skinparam roundcorner 10
+skinparam defaultFontName Times New Roman
+
+title Multimodal Document Parsing & Ingestion Pipeline
+
+start
+:Receive Academic PDF Document (Multipart Upload);
+:Validate Document MIME Type and Size (< 25MB);
+:Save Raw Binary to Storage (/storage/papers);
+
+fork
+    :PyMuPDF Layout Analysis;
+    :Detect Multi-Column Reading Order;
+    :Extract Text Blocks with Page BBoxes;
+fork again
+    :Marker / Docling Visual Segmentation;
+    :Crop High-Resolution Figures (PNG);
+    :Save Figures to (/storage/figures);
+fork again
+    :Table Extraction (pdfplumber);
+    :Reconstruct 2D Table Matrix & Headers;
+    :Serialize to Markdown Table Strings;
+end fork
+
+:Normalize Text & Strip Hyphenations;
+:Generate 1152-d Embeddings (Google SigLIP-2);
+:Perform L2 Vector Normalization (||v||_2 = 1.0);
+:Persist Document Metadata & BBoxes to PostgreSQL;
+:Index Embedding Vectors in PGvector with HNSW;
+
+stop
+@enduml

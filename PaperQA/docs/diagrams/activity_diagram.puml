@@ -1,0 +1,26 @@
+@startuml
+skinparam defaultFontName Times New Roman
+start
+:User Enters Natural Language Query;
+:Compute Query SigLIP-2 Embedding Vector;
+:Normalize Query Vector (L2 Norm = 1.0);
+
+:LangGraph Agent Analyzes Intent;
+if (Query Requires Visual / Figure Evidence?) then (Yes)
+    :Retrieve Top-K Figure Blocks from PGvector;
+    :Load High-Resolution Figure PNG from Storage;
+    :Format Vision-Language Prompt with Image Payload;
+else if (Query Inquires Tabular Benchmark?) then (Yes)
+    :Retrieve 2D Markdown Table from Database;
+    :Compile Table into Structured Prompt Context;
+else (General Text Inquiry)
+    :Execute Hybrid Search (BM25 + Dense Cosine Distance);
+    :Compute Reciprocal Rank Fusion (RRF);
+endif
+
+:Pass Candidates to FastEmbed Cross-Encoder Reranker;
+:Select Top Reranked Passages Exceeding Threshold;
+:Synthesize Response with Citation Footnotes;
+:Stream Tokens and Bounding Box Highlights to User;
+stop
+@enduml

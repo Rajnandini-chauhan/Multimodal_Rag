@@ -1,0 +1,66 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Times New Roman
+
+class User {
+    +id: UUID
+    +email: String
+    +full_name: String
+    +hashed_password: String
+    +created_at: DateTime
+    +papers: List[Paper]
+}
+
+class Paper {
+    +id: UUID
+    +user_id: UUID
+    +title: String
+    +file_path: String
+    +total_pages: Integer
+    +ingestion_status: Enum
+    +content_blocks: List[ContentBlock]
+}
+
+class ContentBlock {
+    +id: UUID
+    +paper_id: UUID
+    +block_type: Enum
+    +page_number: Integer
+    +bbox_coords: JSON
+    +raw_content: Text
+    +figure_path: String
+    +embeddings: List[EmbeddingVector]
+}
+
+class EmbeddingVector {
+    +id: UUID
+    +block_id: UUID
+    +vector_1152d: Vector
+    +norm_l2: Float
+    +model_tag: String
+}
+
+class ChatSession {
+    +id: UUID
+    +paper_id: UUID
+    +user_id: UUID
+    +session_title: String
+    +messages: List[ChatMessage]
+}
+
+class ChatMessage {
+    +id: UUID
+    +session_id: UUID
+    +role: Enum
+    +message_text: Text
+    +citations_json: JSON
+    +created_at: DateTime
+}
+
+User "1" *-- "0..*" Paper
+Paper "1" *-- "1..*" ContentBlock
+ContentBlock "1" *-- "0..1" EmbeddingVector
+User "1" *-- "0..*" ChatSession
+Paper "1" *-- "0..*" ChatSession
+ChatSession "1" *-- "1..*" ChatMessage
+@enduml
