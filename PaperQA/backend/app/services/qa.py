@@ -130,7 +130,8 @@ def generate_answer(question: str, items: list[RetrievedItem]) -> AnswerResult:
         model=settings.llm_model,
         messages=[{"role": "user", "content": prompt}],
     )
-    answer_text = response.choices[0].message.content.strip()
+    msg = response.choices[0].message
+    answer_text = (msg.content or getattr(msg, "reasoning_content", "") or "").strip()
 
     sources = sorted({i.page_number for i in items})
     figures = sorted({i.figure_number for i in items if i.figure_number is not None})

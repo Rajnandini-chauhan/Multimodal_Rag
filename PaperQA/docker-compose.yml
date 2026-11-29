@@ -35,7 +35,7 @@ services:
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
 
     container_name: paperqa_backend
     restart: unless-stopped
@@ -46,6 +46,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://paperqa:paperqa@postgres:5432/paperqa
       REDIS_URL: redis://redis:6379/0
+      C_FORCE_ROOT: "true"
 
     depends_on:
       postgres:
@@ -65,7 +66,7 @@ services:
   worker:
     build:
       context: ./backend
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
 
     container_name: paperqa_worker
     restart: unless-stopped
@@ -76,6 +77,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://paperqa:paperqa@postgres:5432/paperqa
       REDIS_URL: redis://redis:6379/0
+      C_FORCE_ROOT: "true"
 
     depends_on:
       postgres:
@@ -96,7 +98,7 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
 
     container_name: paperqa_frontend
     restart: unless-stopped

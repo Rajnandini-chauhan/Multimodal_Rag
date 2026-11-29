@@ -46,7 +46,8 @@ def describe_figure(image_bytes: bytes, mime_type: str, max_retries: int = 1) ->
                     }
                 ],
             )
-            return response.choices[0].message.content.strip()
+            content = response.choices[0].message.content
+            return (content or getattr(response.choices[0].message, "reasoning_content", "") or "").strip() or None
         except Exception as exc:
             logger.warning("describe_figure attempt %d failed: %s", attempt, exc)
             if attempt >= max_retries:
@@ -69,7 +70,8 @@ def describe_table(rows: list[list[str | None]]) -> str | None:
             model=settings.llm_model,
             messages=[{"role": "user", "content": prompt}],
         )
-        return response.choices[0].message.content.strip()
+        content = response.choices[0].message.content
+        return (content or getattr(response.choices[0].message, "reasoning_content", "") or "").strip() or None
     except Exception as exc:
         logger.warning("describe_table failed: %s", exc)
         return None

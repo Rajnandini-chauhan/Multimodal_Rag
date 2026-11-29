@@ -22,7 +22,7 @@ chromadb==0.6.3
 openai==1.57.0  # used as the OpenAI-compatible client for NVIDIA NIM
 
 celery==5.4.0
-redis==5.2.1
+redis>=6.1.0
 
 pdfplumber==0.11.4
 
